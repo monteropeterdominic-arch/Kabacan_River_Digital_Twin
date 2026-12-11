@@ -89,11 +89,17 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
   <h3>Analysis (SuperMap)</h3>
   <label><input type="radio" name="a3" value="none">None</label>
   <label><input type="radio" name="a3" value="rusle" checked>Storm erosion (RUSLE)<small>algebra</small></label>
+  <label><input type="radio" name="a3" value="sdr">Sediment delivery ratio<small>connectivity</small></label>
+  <label><input type="radio" name="a3" value="sedyield">Soil reaching streams<small>RUSLE × SDR</small></label>
   <label><input type="radio" name="a3" value="hot">Erosion hotspots<small>Gi*</small></label>
+  <label><input type="radio" name="a3" value="mc_hot">Hotspot certainty<small>500 runs</small></label>
+  <label><input type="radio" name="a3" value="gi_05km">Hotspots at 0.5 km<small>scale test</small></label>
+  <label><input type="radio" name="a3" value="gi_2km">Hotspots at 2 km<small>scale test</small></label>
   <label><input type="radio" name="a3" value="gwr">Cropland effect<small>GWR</small></label>
   <label><input type="radio" name="a3" value="house">House density<small>kernel</small></label>
   <label><input type="radio" name="a3" value="pop">Population<small>WorldPop</small></label>
   <label><input type="radio" name="a3" value="rain">Rain 2–5 Dec<small>CHIRPS</small></label>
+  <div class="leg3d" id="leg3d"></div>
   <h3>Features</h3>
   <label><input type="checkbox" data-f="catch" checked>Catchment</label>
   <label><input type="checkbox" data-f="streams" checked>Streams by Strahler order</label>
@@ -118,6 +124,8 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
 .big{font:800 30px/1 Archivo,sans-serif}
 .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
 .gal figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.gal img{width:100%;display:block}.gal figcaption{padding:8px 12px;font-size:13px;color:var(--mut)}
+.leg3d{font-size:12px;color:var(--mut);margin:6px 0 2px;line-height:1.35}.leg3d i{display:block;height:9px;border-radius:4px;margin-bottom:4px}
+.vt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}.vt th,.vt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.vt th{font-weight:600;color:var(--mut)}.vt td:last-child{white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;padding:4px 9px;border-radius:20px;border:1px solid var(--line);background:var(--panel)}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -129,7 +137,7 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
   <p>Geographical Detector q-values (0 = no link, 1 = explains everything); all p &lt; 0.001. Slope with rain together reaches 0.84, more than either alone. These factors also feed the index, so read this as a ranking of drivers, not independent proof.</p></div>
  <div class="fbox"><h3>59 hotspots, all on the upper slopes</h3>
   <div class="big">59 cells</div>
-  <p>Getis-Ord Gi* found significant erosion hotspots (8 at 99% confidence) only east of 125.18°E: the Mt. Apo flank, which also got the most rain before Week 2. Each 1 km cell's estimate used the cells within 0.02°, about 2 km.</p></div>
+  <p>Getis-Ord Gi* found significant erosion hotspots (8 at 99% confidence) only east of 125.18°E: the Mt. Apo flank, which also got the most rain before Week 2. Each 1 km cell's estimate used the cells within 0.02°, about 2 km. The same zone appears at 0.5 km and 2 km cells (see below).</p></div>
  <div class="fbox"><h3>Cropland matters in the middle catchment</h3>
   <div class="big">R² 0.94</div>
   <p>A geographically weighted regression (GWR) of erosion on slope, rain and cropland share. Slope pushes erosion up everywhere. Cropland raises it significantly in 330 cells between 125.02°E and 125.22°E, and barely matters elsewhere: a place to target farm erosion control.</p></div>
@@ -137,11 +145,40 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
   <div class="big">≈142,600 people</div>
   <p>The WorldPop 2020 estimate for the catchment, with 27,331 OSM-mapped buildings. 213 buildings sit within 200 m of the main Kabacan River channel (SuperMap buffer and overlay), 17 of them near the sampling stations. K-means found 8 settlement centres.</p></div>
 </div>
-<div class="chips" aria-label="SuperMap tools used"><span>Fill Sink</span><span>Flow Direction</span><span>Flow Accumulation</span><span>Stream Grid</span><span>Stream Order (Strahler)</span><span>Stream Link</span><span>Stream to Line</span><span>Snap Pour Point</span><span>Watershed</span><span>Flow Length</span><span>Slope</span><span>Raster Algebra (RUSLE C, K, LS)</span><span>Kernel Density</span><span>Buffer</span><span>Intersect</span><span>Geographical Detector</span><span>Hot Spot (Gi*)</span><span>GWR</span><span>K-Means</span><span>3D Scene</span></div>
+<div class="chips" aria-label="SuperMap tools used"><span>Fill Sink</span><span>Flow Direction</span><span>Flow Accumulation</span><span>Stream Grid</span><span>Stream Order (Strahler)</span><span>Stream Link</span><span>Stream to Line</span><span>Snap Pour Point</span><span>Watershed</span><span>Flow Length</span><span>Slope</span><span>Raster Algebra (RUSLE C, K, LS)</span><span>Kernel Density</span><span>Buffer</span><span>Intersect</span><span>Geographical Detector</span><span>Hot Spot (Gi*)</span><span>GWR</span><span>K-Means</span><span>Resample</span><span>Weighted Flow Accumulation</span><span>Weighted Flow Length</span><span>Connectivity &amp; SDR (Raster Algebra)</span><span>3D Scene</span></div>
 <div class="gal">
  <figure><img src="supermap_hydrology.jpg" alt="SuperMap watershed and Strahler streams with the catchment outline" loading="lazy"><figcaption>SuperMap Watershed and Stream to Line results (grey and blue) match the independent QGIS catchment (yellow).</figcaption></figure>
  <figure><img src="supermap_scene.jpg" alt="SuperMap 3D scene of the lower catchment with Sentinel-2 imagery and streams" loading="lazy"><figcaption>The SuperMap iDesktopX 3D scene: terrain, Sentinel-2 imagery and Strahler streams, looking east up the catchment.</figcaption></figure>
 </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Where the soil reaches the river, and how sure we are</h2>
+<p class="lede">Eroded soil only muddies the river if it is connected to a stream. A second SuperMap chain traced that connection, and four tests checked whether the hotspot map survives different assumptions, cell sizes and data.</p>
+<div class="find">
+ <div class="fbox"><h3>Connected slopes deliver more</h3>
+  <div class="big">10% → 58%</div>
+  <p>The most eroding tenth of the catchment makes 49% of the storm erosion but 58% of the soil that reaches streams, because steep, bare slopes also drain straight into channels. East of 125.18°E is 35% of the area, 74% of erosion and 77% of delivery. Connectivity index (Borselli 2008) and delivery ratio (Vigiak 2012) built in SuperMap from weighted Flow Accumulation and downslope Flow Length; uncalibrated, so read it as a ranking.</p></div>
+ <div class="fbox"><h3>The ranking survives 500 what-ifs</h3>
+  <div class="big">ρ = 0.94</div>
+  <p>Monte Carlo: each run changed the land-cover C values (±50%), soil K (±15%), CHIRPS rain (±20%), the rain exponent (1.0–2.0) and the LS cap. The 1 km ranking stayed close to the original (median Spearman 0.94; 90% of runs 0.86–0.97). The exact top-10% list moves more (median overlap 39%), so the map is firm at zone level, not cell by cell.</p></div>
+ <div class="fbox"><h3>Same zone at three cell sizes</h3>
+  <div class="big">92–94%</div>
+  <p>Scale test (MAUP): Gi* re-run on 0.5, 1 and 2 km cells. The hot zone covers 164, 169 and 187 km², and 92% (0.5 km) and 94% (2 km) of the 1 km hot area is hot at the other scales. Its western edge stays at 125.13–125.15°E.</p></div>
+ <div class="fbox"><h3>Storm-weighted rain changes little</h3>
+  <div class="big">ρ = 0.99</div>
+  <p>Raising rain to the power 1.81, as storm erosivity scales in the tropics, instead of using it linearly keeps the ranking (Spearman 0.99) and 86% of the top-10% cells. The result does not hinge on how rain enters the index.</p></div>
+</div>
+<table class="vt" aria-label="Independent checks">
+<thead><tr><th>Check</th><th>Compared with</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>SuperMap catchment</td><td>GRASS r.watershed on the same DEM</td><td>664.2 vs 664.1 km², IoU 0.998</td></tr>
+<tr><td>SuperMap catchment</td><td>Separate thesis delineation</td><td>673.8 km², IoU 0.965</td></tr>
+<tr><td>SuperMap streams</td><td>OpenStreetMap waterways (374 km)</td><td>55% of OSM within 150 m; 36% of SuperMap streams near OSM (OSM misses small headwaters)</td></tr>
+<tr><td>Model rain (Open-Meteo)</td><td>CHIRPS satellite rain, 24 Nov–5 Dec</td><td>daily r = 0.69; both peak 3 Dec</td></tr>
+<tr><td>Hotspot ranking</td><td>500 Monte Carlo runs</td><td>median ρ 0.94; 36 cells hot in ≥50% of runs</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:8px">Not yet possible: a sediment gauge or turbidity logger to calibrate delivery in tonnes, and PAGASA station rain or an MGB landslide inventory to test the hotspots against events on the ground.</p>
 </div></section>
 
 <style>
@@ -256,7 +293,10 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Consolas,monospa
 <p><b>Runoff.</b> SCS curve number 70.6 (area-weighted from ESA WorldCover 2021, assumed soil group C), adjusted for antecedent moisture by the previous 5-day rain (AMC I &lt;36 mm, III &gt;53 mm). Wetness index = antecedent precipitation index, k = 0.85.</p>
 <p><b>Flow.</b> GloFAS v4 modelled river discharge (Open-Meteo Flood API), nearest 5 km cell to the stations. Modelled, not gauged.</p>
 <p><b>Soil moisture.</b> Open-Meteo model soil moisture 3–9 cm at the catchment centre (m³/m³).</p>
-<p><b>Erosion risk.</b> RUSLE-style relative index: LS from slope and flow accumulation × C from land cover × R scaled by CHIRPS rain; K uniform (no soil map). A ranking, not tonnes.</p>
+<p><b>Erosion risk.</b> RUSLE-style relative index: LS from slope and flow accumulation × C from land cover × K from SoilGrids × R from CHIRPS rain (linear, and storm-weighted as rain^1.81). A ranking, not tonnes.</p>
+<p><b>Sediment connectivity.</b> In SuperMap: C resampled to 30 m (W), S = tan(slope) + 0.005, weighted Flow Accumulation of W and S, downslope Flow Length weighted by 1/(W·S) to streams (≥1,000 cells), IC = log10(D<sub>up</sub>/D<sub>dn</sub>) (Borselli et al. 2008); SDR = 0.8 / (1 + e<sup>(0.5−IC)/2</sup>) (Vigiak et al. 2012, InVEST defaults, not calibrated).</p>
+<p><b>Robustness.</b> 500-run Monte Carlo on a 90 m grid aggregated to 1 km; Gi* with a 3×3 neighbourhood at 0.5, 1 and 2 km cells. Scripts in the GitHub repo.</p>
+<p><b>Coordinates.</b> All layers in WGS 84 (EPSG:4326); distances and areas were computed in metres (1° ≈ 111 km at 7°N for cell lengths, geodesic for areas).</p>
 <p><b>Satellite turbidity.</b> Sentinel-2 L2A (1, 8, 11 Dec) and Landsat 9 C2 L2 (5 Dec, only 7 clean river pixels), Nechad (2016) red-band algorithm on water pixels in a 20–30 m river buffer. Uncalibrated: adjacency and mixed pixels inflate the values.</p>
 <p><b>Radar.</b> Sentinel-1 RTC (26 Nov, 2 Dec, 8 Dec, same orbit 163) showed no clear wetting signal (≈0.1 dB) under 90% tree cover; NISAR L-band soil moisture would suit this canopy better.</p>
 <p><b>SuperMap iDesktopX 2026 workflow.</b> Fill Sink → Flow Direction → Flow Accumulation → Stream Grid (3,000 cells) → Stream Order (Strahler) / Stream to Line → Snap Pour Point (S1–S3) → Watershed; Flow Length; Slope. RUSLE-style storm index by Raster Algebra: C from WorldCover (tree 0.01, cropland 0.25, grass/shrub 0.05, bare 0.5, built 0.02), K from SoilGrids 0–5 cm sand/silt/clay (EPIC form, organic matter assumed), LS from slope and capped flow accumulation, R from CHIRPS 2–5 Dec rain. 1 km grid (682 cells) → Geographical Detector, Hot Spot Analysis (Gi*), GWR (adaptive Gaussian kernel, AICc). Kernel Density and K-Means on OSM buildings; Buffer (200 m) and Intersect for riverside buildings.</p>
@@ -283,10 +323,10 @@ if(!window.THREE||!THREE.OrbitControls){load.textContent="3D needs WebGL and cou
 else{
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 const js=src=>fetch(src).then(r=>r.json()).catch(()=>null);
-let done=0;const tick=p=>{done++;load.textContent=`Loading layers ${done}/17…`;return p};
+let done=0;const tick=p=>{done++;load.textContent=`Loading layers ${done}/22…`;return p};
 const A={};
 Promise.all([
- ["dem","dem_rg.png"],["sat","base_s2_2023.jpg"],["hill","hillshade.png"],["rusle","rusle.png"],["hot","hotspots.png"],["gwr","gwr_crop.png"],["house","house_density.png"],["pop","population.png"],["rain","rain_wk2.png"]
+ ["dem","dem_rg.png"],["sat","base_s2_2023.jpg"],["hill","hillshade.png"],["rusle","rusle.png"],["hot","hotspots.png"],["gwr","gwr_crop.png"],["house","house_density.png"],["pop","population.png"],["rain","rain_wk2.png"],["sdr","sdr.webp"],["sedyield","sedyield.webp"],["mc_hot","mc_hot.png"],["gi_05km","gi_05km.png"],["gi_2km","gi_2km.png"]
 ].map(([k,s])=>img(s).then(v=>tick(A[k]=v))).concat(
  [["catch","catchment.geojson"],["streams","streams_strahler.json"],["roads","roads.json"],["bld","buildings.json"],["near","houses_near_river.json"],["poi","poi.json"],["km","kmeans.json"],["river","river.geojson"]].map(([k,s])=>js(s).then(v=>tick(A[k]=v)))
 )).then(build).catch(()=>{load.textContent="Could not load the 3D layers."});
@@ -340,7 +380,9 @@ function build(){
   if(st.f.km&&A.km){t.strokeStyle="#fff";t.lineWidth=3;A.km.forEach(p=>{t.beginPath();t.arc(cx(p[0]),cy(p[1]),11,0,7);t.stroke();t.beginPath();t.arc(cx(p[0]),cy(p[1]),4,0,7);t.fillStyle="#fff";t.fill()})}
   tex.needsUpdate=true}
  const lp=document.getElementById("lp");
- lp.addEventListener("change",e=>{const x=e.target;if(x.name==="b3")st.base=x.value;else if(x.name==="a3")st.an=x.value;else if(x.dataset.f)st.f[x.dataset.f]=x.checked?1:0;else return;paint()});
+ const L3={rusle:["#ffffd4","#cc4c02","Storm erosion index, low → high (relative)"],sdr:["#0d0887","#f0f921","Share of eroded soil that reaches a stream: 1% → 8% (uncalibrated, relative)"],sedyield:["#fee391","#7a1e04","Soil reaching streams, low → high (log scale, relative)"],hot:["#fdae61","#a50026","Gi* hotspot, 90% → 99% confidence (SuperMap)"],mc_hot:["#d4cbe8","#49006a","Chance a 1 km cell stays in the top 10%: 5% → 100%"],gi_05km:["#d73027","#a50026","Gi* hotspot at 0.5 km cells, 90% / 99%"],gi_2km:["#d73027","#a50026","Gi* hotspot at 2 km cells, 90% / 99%"],gwr:["#f7fcb9","#238443","Local cropland effect on erosion (GWR, significant cells)"],house:["#f2f0f7","#54278f","Building density (kernel)"],pop:["#fff7ec","#7f0000","People per 100 m cell (WorldPop 2020)"],rain:["#eff3ff","#08519c","Rain 2–5 Dec (CHIRPS)"]};
+ const leg3=()=>{const l=L3[st.an];document.getElementById("leg3d").innerHTML=l?`<i style="background:linear-gradient(90deg,${l[0]},${l[1]})"></i>${l[2]}`:""};leg3();
+ lp.addEventListener("change",e=>{const x=e.target;if(x.name==="b3")st.base=x.value;else if(x.name==="a3"){st.an=x.value;leg3()}else if(x.dataset.f)st.f[x.dataset.f]=x.checked?1:0;else return;paint()});
  const exr=document.getElementById("exag");exr.oninput=()=>{document.getElementById("exv").textContent=exr.value;setEx(+exr.value)};
  // views
  const V={over:[[0,34,30],[0,0,0]],apo:[[wx(125.05),12,wz(6.93)],[wx(125.26),1.5,wz(7.06)]],stn:[[wx(124.86),3.2,wz(7.075)],[wx(124.842),0.2,wz(7.116)]]};

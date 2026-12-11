@@ -1,0 +1,54 @@
+{
+ "grid_px": [
+  600,
+  264
+ ],
+ "valid_90m_px": 79036,
+ "blocks_1km": 550,
+ "event_vs_linear_R": {
+  "spearman": 0.9944963905215013,
+  "top10_jaccard": 0.864406779661017
+ },
+ "monte_carlo": {
+  "N": 500,
+  "spearman_p5_p50_p95": [
+   0.858,
+   0.942,
+   0.969
+  ],
+  "top10_jaccard_p5_p50_p95": [
+   0.222,
+   0.392,
+   0.594
+  ],
+  "baseline_top10_cells": 55,
+  "cells_P_ge_0.9": 1,
+  "cells_P_ge_0.5": 36,
+  "baseline_top10_with_P_ge_0.5": 33
+ },
+ "maup_gistar": {
+  "0.5km": {
+   "cells": 2210,
+   "hot90": 562,
+   "hot99": 386,
+   "hot_area_km2": 163.8792,
+   "west_edge_lon": 125.13347222222224,
+   "overlap_with_1km_hot_frac": 0.9212073309292101
+  },
+  "1km": {
+   "cells": 550,
+   "hot90": 145,
+   "hot99": 102,
+   "hot_area_km2": 169.128,
+   "west_edge_lon": 125.14847222222222
+  },
+  "2km": {
+   "cells": 136,
+   "hot90": 40,
+   "hot99": 31,
+   "hot_area_km2": 186.624,
+   "west_edge_lon": 125.14847222222222,
+   "overlap_with_1km_hot_frac": 0.9432396383935188
+  }
+ }
+}

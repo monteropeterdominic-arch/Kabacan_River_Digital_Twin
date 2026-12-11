@@ -2,7 +2,7 @@
 
 An interactive 3D digital twin of the Kabacan River catchment (664 km², Cotabato, Mindanao) built for the **SuperMap GIS Contest 2026 (Application Analysis)**. It explains why river turbidity tripled between two water-quality sampling dates (2 and 10 December 2026): a storm on the Mt. Apo slopes on 3 December fell on wet soil, raised river flow, and washed sediment down to the sampling stations.
 
-**Open the twin:** https://monteropeterdominic-arch.github.io/kabacan_river_digital_twin/ (served from `docs/`).
+**Open the twin:** https://monteropeterdominic-arch.github.io/Kabacan_River_Digital_Twin/ (served from `docs/`).
 
 **Map sheets (A3):** [Storm erosion and hotspots](docs/maps/Map1_Storm_Erosion_Hotspots.pdf) · [People and the river](docs/maps/Map2_People_and_the_River.pdf)
 

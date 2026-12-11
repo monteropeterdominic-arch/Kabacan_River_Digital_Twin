@@ -73,16 +73,44 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
 .lp small{color:var(--mut);font-size:12px;margin-left:auto}
 .lp .rng{display:flex;align-items:center;gap:8px}.lp .rng input{flex:1;accent-color:var(--teal)}
 .card3d{margin-top:8px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--teal) 9%,transparent);font-size:13px;min-height:60px}
-@media(max-width:900px){.tw{grid-template-columns:1fr}.lp{max-height:none}}
+.stage{position:relative;--sw:min(1600px,calc(100vw - 40px));width:var(--sw);margin-left:calc((100% - var(--sw))/2);display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:64px;margin-top:18px;align-items:center}
+.stage .fig3d{height:clamp(480px,74vh,780px)}
+.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible;color:#f0b25f;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 3px rgba(0,0,0,.5))}
+.leaders path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-dasharray:7 4;opacity:.95}.leaders path.on{stroke-dasharray:none;stroke-width:2.6;opacity:1}
+.leaders circle{fill:currentColor}
+.col{display:flex;flex-direction:column;gap:14px;z-index:2}
+.co{display:block;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 11px;min-height:0;position:relative;transition:border-color .15s,box-shadow .15s}
+.co:hover{border-color:var(--silt)}.co[aria-pressed=true]{border-color:var(--silt);box-shadow:0 0 0 2px var(--silt);background:var(--panel);color:var(--ink)}
+.co .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--silt);color:#fff;font:800 12px Archivo,sans-serif;margin-right:7px;vertical-align:1px}
+.co b{font:700 15px/1.2 Archivo,sans-serif}.co .v{display:block;font:800 24px/1.1 Archivo,sans-serif;margin:6px 0 2px}.co small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.mk{position:absolute;transform:translate(-50%,-50%);z-index:2;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:var(--silt);color:#fff;border:2px solid #fff;font:800 12px Archivo,sans-serif;box-shadow:0 0 0 4px rgba(217,163,95,.35);cursor:pointer}
+.mk.on{box-shadow:0 0 0 7px rgba(217,163,95,.55)}
+.tl{position:absolute;left:10px;top:10px;z-index:4}.tl button,.tbar button{background:rgba(6,20,22,.82);color:#fff;border-color:rgba(255,255,255,.25);min-height:36px;font-size:13px}
+.fig3d .lp{position:absolute;left:10px;top:54px;bottom:62px;width:min(290px,calc(100% - 20px));z-index:5;display:none;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:none}
+.fig3d .lp.open{display:block}.lphead{display:flex;align-items:center;justify-content:space-between}
+.x{min-height:30px;width:30px;padding:0;font-size:18px;line-height:1;border-radius:50%}
+.pop{position:absolute;right:10px;top:54px;width:min(330px,calc(100% - 20px));max-height:calc(100% - 250px);overflow:auto;z-index:5;background:var(--panel);color:var(--ink);border:1px solid var(--silt);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px}
+.pop.lft{right:auto;left:10px}.pop .x{position:absolute;right:8px;top:8px}.pop h3{font-size:18px;margin:2px 34px 6px 0}.pop p{margin:6px 0}.pop ul{margin:6px 0;padding-left:18px}.pop li{margin:3px 0}
+.pop .src{font-size:12px;color:var(--mut)}
+.tbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;z-index:4;overflow-x:auto;scrollbar-width:none}
+.tbar button{flex:1 1 0;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;line-height:1.2;padding:5px 10px}.tbar button small{display:block;opacity:.75;font-size:11px}
+.tbar button[aria-pressed=true]{background:var(--silt);border-color:var(--silt)}
+.fig3d .hud{bottom:66px}
+.card3d{max-width:520px;margin:14px auto 0}
+@media(max-width:1060px){.stage{width:auto;margin-left:0;grid-template-columns:1fr;gap:14px}.pop.lft{left:auto;right:10px}.leaders{display:none}.col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));order:2}.colR{order:3}.stage .fig3d{order:1;height:clamp(440px,70vh,640px)}.pop{top:auto;bottom:62px;right:10px;max-height:55%}}
 </style>
 <section class="band" id="twin3d"><div class="wrap">
 <h2>The catchment in 3D</h2>
-<p class="lede">Drag to orbit, scroll or pinch to zoom, right-drag to pan. Each layer is a SuperMap iDesktopX output, a field reading, or an open dataset clipped to the 664 km² catchment. Hover the terrain for elevation; click a station pin for its readings.</p>
-<div class="tw">
+<p class="lede">Six findings point at the places they come from. Click a card or a numbered marker to fly there and read more; step through the storm on the timeline under the map. Drag to orbit, scroll to zoom, right-drag to pan. Every layer is a SuperMap iDesktopX output, a field reading, or an open dataset clipped to the 664 km² catchment.</p>
+<div class="stage" id="stage">
+ <svg class="leaders" id="leaders" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g id="lg"></g></svg>
+ <div class="col colL" id="colL"></div>
  <div class="fig3d" id="fig3d"><div class="load" id="load3d">Building terrain…</div>
+  <div class="tl"><button id="lpbtn" aria-expanded="false" aria-controls="lp">☰ Layers</button></div>
   <div class="ctl"><button id="v-over">Overview</button><button id="v-apo">Mt. Apo slopes</button><button id="v-stn">Stations</button><button id="v-spin" aria-pressed="false">Rotate</button></div>
-  <div class="hud" id="hud">Hover the terrain</div></div>
- <aside class="lp" id="lp">
+  <div class="pop" id="pop" role="dialog" aria-live="polite" hidden><button class="x" id="popx" aria-label="Close">×</button><div id="popc"></div></div>
+  <aside class="lp" id="lp" aria-label="Map layers">
+  <div class="lphead"><b>Layers</b><button class="x" id="lpx" aria-label="Close layers">×</button></div>
   <h3>Base</h3>
   <label><input type="radio" name="b3" value="sat" checked>Sentinel-2, 2023</label>
   <label><input type="radio" name="b3" value="hill">Hillshade only</label>
@@ -112,7 +140,12 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
   <div class="rng"><span>Relief ×</span><input type="range" id="exag" min="1" max="6" step="0.5" value="3"><b id="exv">3</b></div>
   <div class="card3d" id="card3d">Click a station pin.</div>
  </aside>
+  <div class="hud" id="hud">Hover the terrain</div>
+  <div class="tbar" id="tbar" role="group" aria-label="Timeframe"></div>
+ </div>
+ <div class="col colR" id="colR"></div>
 </div>
+<div class="card3d" id="card3d">Click a station pin.</div>
 </div></section>
 
 <style>
@@ -323,10 +356,10 @@ if(!window.THREE||!THREE.OrbitControls){load.textContent="3D needs WebGL and cou
 else{
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 const js=src=>fetch(src).then(r=>r.json()).catch(()=>null);
-let done=0;const tick=p=>{done++;load.textContent=`Loading layers ${done}/22…`;return p};
+let done=0;const tick=p=>{done++;load.textContent=`Loading layers ${done}/23…`;return p};
 const A={};
 Promise.all([
- ["dem","dem_rg.png"],["sat","base_s2_2023.jpg"],["hill","hillshade.png"],["rusle","rusle.png"],["hot","hotspots.png"],["gwr","gwr_crop.png"],["house","house_density.png"],["pop","population.png"],["rain","rain_wk2.png"],["sdr","sdr.webp"],["sedyield","sedyield.webp"],["mc_hot","mc_hot.png"],["gi_05km","gi_05km.png"],["gi_2km","gi_2km.png"]
+ ["dem","dem_rg.png"],["sat","base_s2_2023.jpg"],["hill","hillshade.png"],["rusle","rusle.png"],["hot","hotspots.png"],["gwr","gwr_crop.png"],["house","house_density.png"],["pop","population.png"],["rain","rain_wk2.png"],["rain1","rain_wk1.png"],["sdr","sdr.webp"],["sedyield","sedyield.webp"],["mc_hot","mc_hot.png"],["gi_05km","gi_05km.png"],["gi_2km","gi_2km.png"]
 ].map(([k,s])=>img(s).then(v=>tick(A[k]=v))).concat(
  [["catch","catchment.geojson"],["streams","streams_strahler.json"],["roads","roads.json"],["bld","buildings.json"],["near","houses_near_river.json"],["poi","poi.json"],["km","kmeans.json"],["river","river.geojson"]].map(([k,s])=>js(s).then(v=>tick(A[k]=v)))
 )).then(build).catch(()=>{load.textContent="Could not load the 3D layers."});
@@ -380,7 +413,7 @@ function build(){
   if(st.f.km&&A.km){t.strokeStyle="#fff";t.lineWidth=3;A.km.forEach(p=>{t.beginPath();t.arc(cx(p[0]),cy(p[1]),11,0,7);t.stroke();t.beginPath();t.arc(cx(p[0]),cy(p[1]),4,0,7);t.fillStyle="#fff";t.fill()})}
   tex.needsUpdate=true}
  const lp=document.getElementById("lp");
- const L3={rusle:["#ffffd4","#cc4c02","Storm erosion index, low → high (relative)"],sdr:["#0d0887","#f0f921","Share of eroded soil that reaches a stream: 1% → 8% (uncalibrated, relative)"],sedyield:["#fee391","#7a1e04","Soil reaching streams, low → high (log scale, relative)"],hot:["#fdae61","#a50026","Gi* hotspot, 90% → 99% confidence (SuperMap)"],mc_hot:["#d4cbe8","#49006a","Chance a 1 km cell stays in the top 10%: 5% → 100%"],gi_05km:["#d73027","#a50026","Gi* hotspot at 0.5 km cells, 90% / 99%"],gi_2km:["#d73027","#a50026","Gi* hotspot at 2 km cells, 90% / 99%"],gwr:["#f7fcb9","#238443","Local cropland effect on erosion (GWR, significant cells)"],house:["#f2f0f7","#54278f","Building density (kernel)"],pop:["#fff7ec","#7f0000","People per 100 m cell (WorldPop 2020)"],rain:["#eff3ff","#08519c","Rain 2–5 Dec (CHIRPS)"]};
+ const L3={rusle:["#ffffd4","#cc4c02","Storm erosion index, low → high (relative)"],sdr:["#0d0887","#f0f921","Share of eroded soil that reaches a stream: 1% → 8% (uncalibrated, relative)"],sedyield:["#fee391","#7a1e04","Soil reaching streams, low → high (log scale, relative)"],hot:["#fdae61","#a50026","Gi* hotspot, 90% → 99% confidence (SuperMap)"],mc_hot:["#d4cbe8","#49006a","Chance a 1 km cell stays in the top 10%: 5% → 100%"],gi_05km:["#d73027","#a50026","Gi* hotspot at 0.5 km cells, 90% / 99%"],gi_2km:["#d73027","#a50026","Gi* hotspot at 2 km cells, 90% / 99%"],gwr:["#f7fcb9","#238443","Local cropland effect on erosion (GWR, significant cells)"],house:["#f2f0f7","#54278f","Building density (kernel)"],pop:["#fff7ec","#7f0000","People per 100 m cell (WorldPop 2020)"],rain:["#eff3ff","#08519c","Rain 2–5 Dec (CHIRPS)"],rain1:["#eff3ff","#08519c","Rain 25 Nov–1 Dec (CHIRPS)"]};
  const leg3=()=>{const l=L3[st.an];document.getElementById("leg3d").innerHTML=l?`<i style="background:linear-gradient(90deg,${l[0]},${l[1]})"></i>${l[2]}`:""};leg3();
  lp.addEventListener("change",e=>{const x=e.target;if(x.name==="b3")st.base=x.value;else if(x.name==="a3"){st.an=x.value;leg3()}else if(x.dataset.f)st.f[x.dataset.f]=x.checked?1:0;else return;paint()});
  const exr=document.getElementById("exag");exr.oninput=()=>{document.getElementById("exv").textContent=exr.value;setEx(+exr.value)};
@@ -388,6 +421,7 @@ function build(){
  const V={over:[[0,34,30],[0,0,0]],apo:[[wx(125.05),12,wz(6.93)],[wx(125.26),1.5,wz(7.06)]],stn:[[wx(124.86),3.2,wz(7.075)],[wx(124.842),0.2,wz(7.116)]]};
  let anim=null;function go(k){const [p,tg]=V[k];const p0=cam.position.clone(),t0=ctl.target.clone(),p1=new THREE.Vector3(...p),t1=new THREE.Vector3(...tg);let f=0;
   const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;anim=()=>{f=reduce?1:Math.min(1,f+0.03);const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;cam.position.lerpVectors(p0,p1,e);ctl.target.lerpVectors(t0,t1,e);if(f>=1)anim=null}}
+ function goTo(p,tg){V.tmp=[p,tg];go("tmp")}
  document.getElementById("v-over").onclick=()=>go("over");document.getElementById("v-apo").onclick=()=>go("apo");document.getElementById("v-stn").onclick=()=>go("stn");
  const spin=document.getElementById("v-spin");spin.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=0.6;spin.setAttribute("aria-pressed",ctl.autoRotate)};
  // hover
@@ -395,14 +429,63 @@ function build(){
  R.domElement.addEventListener("pointermove",e=>{const n=performance.now();if(n-last<60)return;last=n;const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObject(mesh)[0];
   if(h){const lon=X0+(h.point.x+WK/2)/WK*(X1-X0),lat=Y0+(-h.point.z+HK/2)/HK*(Y1-Y0);hud.textContent=`${lat.toFixed(3)}°N ${lon.toFixed(3)}°E · ${Math.round(elevAt(lon,lat))} m`}});
  R.domElement.addEventListener("click",e=>{const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(pins.map(p=>p.m))[0];if(h)card(pins.find(p=>p.m===h.object).s)});
- function size(){const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ function size(){const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const k=Math.max(1,1.9/cam.aspect);V.over=[[0,34*k,30*k],[0,0,0]]}
  const ro3=new ResizeObserver(size);ro3.observe(fig);
  let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(fig);
  const v=new THREE.Vector3();
  function loop(){requestAnimationFrame(loop);if(!vis)return;if(anim)anim();ctl.update();R.render(S,cam);
-  const w=fig.clientWidth,h=fig.clientHeight;pins.forEach(p=>{if(!p.top)return;v.copy(p.top).project(cam);const on=v.z<1;p.el.style.display=on?"":"none";p.el.style.left=((v.x+1)/2*w)+"px";p.el.style.top=((1-v.y)/2*h-8)+"px"})}
- cam.position.set(...V.over[0]);ctl.target.set(...V.over[1]);
- setEx(3);paint();size();load.remove();loop();card(STN[1]);
+  const w=fig.clientWidth,h=fig.clientHeight;pins.forEach(p=>{if(!p.top)return;v.copy(p.top).project(cam);const on=v.z<1;p.el.style.display=on?"":"none";p.el.style.left=((v.x+1)/2*w)+"px";p.el.style.top=((1-v.y)/2*h-8)+"px"});leaders()}
+ // ---- callouts with leader arrows + info pop-ups ----
+ const CO=[
+  {k:"stn",n:1,side:"L",lon:124.845,lat:7.115,t:"Sampling stations S1–S3",v:"Good → Very poor",d:"Mean turbidity 8.9 → 28.2 NTU in 8 days",an:"none",f:{near:1},
+   h:"<h3>The three sampling stations</h3><p>S1–S3 sit on the lower Kabacan River beside USM. All three read <b>Good</b> on 2 Dec and <b>Very poor</b> on 10 Dec.</p><ul><li>Mean turbidity 8.9 → 28.2 NTU (×3.2)</li><li>River flow 16 → 31 m³/s on the sampling days, with a 139 m³/s peak on 5 Dec (GloFAS model)</li><li>Sediment load proxy (turbidity × flow) about 6× higher in Week 2</li></ul><p class='src'>Field WQI sampling, 2 and 10 Dec 2026 · GloFAS v4</p>"},
+  {k:"near",n:2,side:"L",lon:124.905,lat:7.125,t:"Houses at the riverbank",v:"213 buildings",d:"within 200 m of the main channel",an:"house",f:{near:1,km:1},
+   h:"<h3>Who lives next to the river</h3><p>A SuperMap <b>Buffer</b> (200 m) and <b>Intersect</b> found 213 OpenStreetMap buildings next to the main channel, 17 of them near the stations.</p><ul><li>≈142,600 people in the catchment (WorldPop 2020)</li><li>27,331 mapped buildings; Kernel Density shows where they cluster</li><li>K-means found 8 settlement centres (white rings)</li></ul><p class='src'>OSM Dec 2026 · WorldPop 2020 · SuperMap Buffer, Intersect, Kernel Density, K-Means</p>"},
+  {k:"crop",n:3,side:"L",lon:125.11,lat:7.10,t:"Cropland in the middle catchment",v:"9% → 24%",d:"open land: 9% of the area, 24% of the erosion",an:"gwr",f:{},
+   h:"<h3>Where farming adds to the mud</h3><p>A geographically weighted regression (<b>GWR</b>, R² 0.94) of erosion on slope, rain and cropland share shows cropland raising erosion significantly in <b>330 cells between 125.02°E and 125.22°E</b>, and barely mattering elsewhere.</p><p>Open land covers 9.4% of the catchment but carries 24.4% of the storm erosion index: the place for contour farming, cover crops and grass strips.</p><p class='src'>SuperMap GWR (adaptive Gaussian kernel, AICc) · ESA WorldCover 2021</p>"},
+  {k:"apo",n:4,side:"R",lon:125.285,lat:7.09,t:"Hotspots on the Mt. Apo flank",v:"59 cells",d:"Gi* hotspots, all east of 125.18°E",an:"hot",f:{},
+   h:"<h3>The erosion hotspots</h3><p>SuperMap <b>Hot Spot Analysis (Gi*)</b> on 682 one-kilometre cells found 59 significant hotspots, 8 at 99% confidence, all on the upper eastern slopes, which also got the most rain before Week 2 (up to 64 mm on 3 Dec).</p><p>The zone holds when the cells are 0.5 km or 2 km instead (92–94% of the hot area stays hot). Switch to <i>Hotspots at 0.5 km / 2 km</i> in Layers to compare.</p><p class='src'>SuperMap Gi* · Geographical Detector: slope q 0.79, rain 0.60, slope × rain 0.84</p>"},
+  {k:"sed",n:5,side:"R",lon:125.22,lat:7.035,t:"Soil that reaches the streams",v:"10% → 58%",d:"of the sediment comes from a tenth of the land",an:"sedyield",f:{},
+   h:"<h3>Connected slopes deliver the mud</h3><p>Soil only muddies the river if a path links it to a channel. A SuperMap chain (weighted Flow Accumulation, downslope Flow Length, Raster Algebra) built the <b>connectivity index</b> (Borselli 2008) and <b>sediment delivery ratio</b> (Vigiak 2012).</p><ul><li>The most eroding 10% of the land makes 49% of the erosion but 58% of the soil that reaches streams</li><li>East of 125.18°E: 35% of the area, 74% of erosion, 77% of delivery</li><li>Uncalibrated: read it as a ranking, not tonnes</li></ul><p class='src'>Layer: soil reaching streams = storm erosion × SDR</p>"},
+  {k:"mc",n:6,side:"R",lon:125.25,lat:6.985,t:"How sure is the map?",v:"ρ = 0.94",d:"ranking kept across 500 what-if runs",an:"mc_hot",f:{},
+   h:"<h3>Tested 500 times</h3><p>Each Monte Carlo run changed the land-cover C values (±50%), soil K (±15%), CHIRPS rain (±20%), the rain exponent (1.0–2.0) and the LS cap.</p><ul><li>The 1 km ranking stayed close: median Spearman 0.94 (90% of runs 0.86–0.97)</li><li>36 cells stay in the top 10% in at least half of the runs: the dark purple core</li><li>Exact cell lists move more (median overlap 39%), so plan at zone level</li></ul><p class='src'>Python check on the SuperMap factor rasters · scripts in the GitHub repo</p>"}];
+ const stage=document.getElementById("stage"),lg=document.getElementById("lg"),pop=document.getElementById("pop"),popc=document.getElementById("popc");
+ const cols={L:document.getElementById("colL"),R:document.getElementById("colR")};
+ CO.forEach(c=>{const b=document.createElement("button");b.className="co";b.setAttribute("aria-pressed","false");b.innerHTML=`<span class="n">${c.n}</span><b>${c.t}</b><span class="v">${c.v}</span><small>${c.d}</small>`;b.onclick=()=>openCo(c);cols[c.side].appendChild(b);c.card=b;
+  const m=document.createElement("button");m.className="mk";m.textContent=c.n;m.setAttribute("aria-label",c.t);m.onclick=()=>openCo(c);fig.appendChild(m);c.mk=m;
+  const pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("marker-end","url(#ah)");lg.appendChild(pa);c.pa=pa});
+ const setRadio=(name,val)=>{const r=lp.querySelector(`input[name=${name}][value=${val}]`);if(r)r.checked=true};
+ const setF=(k,on)=>{st.f[k]=on;const c=lp.querySelector(`input[data-f=${k}]`);if(c)c.checked=!!on};
+ let cur=null;
+ function openCo(c){cur=c;CO.forEach(o=>{const on=o===c;o.card.setAttribute("aria-pressed",on);o.mk.classList.toggle("on",on);o.pa.classList.toggle("on",on)});
+  st.an=c.an;setRadio("a3",c.an);for(const k in c.f)setF(k,c.f[k]);paint();leg3();
+  pop.classList.toggle("lft",c.side==="R");popc.innerHTML=`<span class="n" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--silt);color:#fff;font:800 12px Archivo">${c.n}</span>`+c.h;pop.hidden=false;
+  const y=elevAt(c.lon,c.lat)/1000*ex,t=[wx(c.lon),y,wz(c.lat)],d=c.k==="stn"?[1.6,2.6,4.2]:c.k==="near"?[-3,5,8]:[-6,9,12];
+  goTo([t[0]+d[0],t[1]+d[1],t[2]+d[2]],t);if(c.k==="stn")card(STN[1])}
+ document.getElementById("popx").onclick=()=>{pop.hidden=true;cur=null;CO.forEach(o=>{o.card.setAttribute("aria-pressed","false");o.mk.classList.remove("on");o.pa.classList.remove("on")})};
+ // layers drawer
+ const lpb=document.getElementById("lpbtn");const tog=o=>{lp.classList.toggle("open",o);lpb.setAttribute("aria-expanded",o)};
+ lpb.onclick=()=>tog(!lp.classList.contains("open"));document.getElementById("lpx").onclick=()=>tog(false);
+ // timeframe bar
+ const TF=[["25 Nov–1 Dec","dry week before Week 1","rain1",0],["2 Dec","Week 1 sample · 16 m³/s, 8.9 NTU",null,1],["3 Dec","storm · 44 mm on the catchment","rain",0],["5 Dec","peak flow 139 m³/s","sedyield",0],["10 Dec","Week 2 sample · 31 m³/s, 28.2 NTU",null,2]];
+ const tbar=document.getElementById("tbar");
+ TF.forEach((f,i)=>{const b=document.createElement("button");b.setAttribute("aria-pressed","false");b.innerHTML=`${f[0]}<small>${f[1]}</small>`;b.onclick=()=>{[...tbar.children].forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("popx").click();
+  if(f[2]){st.an=f[2];setRadio("a3",f[2])}
+  if(f[3]){setWeek(f[3]);st.an=f[3]===1?"none":"sedyield";setRadio("a3",st.an);goTo(V.stn[0],V.stn[1])}else if(i===0||i===2)goTo(V.over[0],V.over[1]);
+  paint();leg3();hud.textContent=`${f[0]}: ${f[1]}`};tbar.appendChild(b)});
+ function setWeek(w){pins.forEach(p=>{const good=w===1;p.el.querySelector("i").style.background=good?"#1fbf88":"#d7301f";p.m.material.color.set(good?0x1fbf88:0xff5a3c)});
+  const s=STN[1];document.getElementById("card3d").innerHTML=`<b>Week ${w} (${w===1?"2":"10"} Dec)</b>: S1 WQI ${STN[0].w[w-1]}, S2 ${STN[1].w[w-1]}, S3 ${STN[2].w[w-1]} · turbidity ${STN.map(x=>x.t[w-1]).join(" / ")} NTU · <b style="color:${w===1?"#1fbf88":"#d7301f"}">${w===1?"Good":"Very poor"}</b>`}
+ // leader lines from the cards to the 3D places, redrawn every frame
+ const pv=new THREE.Vector3();
+ function leaders(){const sr=stage.getBoundingClientRect(),fr=fig.getBoundingClientRect(),wide=getComputedStyle(document.getElementById("leaders")).display!=="none";
+  CO.forEach(c=>{pv.set(wx(c.lon),elevAt(c.lon,c.lat)/1000*ex+0.12,wz(c.lat)).project(cam);
+   const x=(pv.x+1)/2*fr.width,y=(1-pv.y)/2*fr.height,inside=pv.z<1&&x>4&&x<fr.width-4&&y>4&&y<fr.height-4;
+   c.mk.style.display=inside?"":"none";c.mk.style.left=x+"px";c.mk.style.top=y+"px";
+   if(!wide||!inside){c.pa.setAttribute("d","");return}
+   const cr=c.card.getBoundingClientRect(),L=c.side==="L",sx=(L?cr.right:cr.left)-sr.left,sy=cr.top+cr.height/2-sr.top,ex2=fr.left-sr.left+x+(L?-15:15),ey=fr.top-sr.top+y;
+   const mx=(sx+ex2)/2;c.pa.setAttribute("d",`M${sx},${sy} C${L?sx+60:sx-60},${sy} ${mx},${ey} ${ex2},${ey}`)})}
+ size();cam.position.set(...V.over[0]);ctl.target.set(...V.over[1]);
+ setEx(3);paint();load.remove();loop();card(STN[1]);
 }
 }
 }

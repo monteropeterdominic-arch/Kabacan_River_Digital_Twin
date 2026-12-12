@@ -31,11 +31,13 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
 </style>
 </head>
 <body>
+<div class="rot" id="rot" role="dialog" aria-label="Turn your phone sideways"><svg viewBox="0 0 64 64" fill="none" stroke="#f0b25f" stroke-width="3"><rect x="20" y="8" width="24" height="44" rx="4"/><circle cx="32" cy="46" r="1.5" fill="#f0b25f"/></svg><b>Turn your phone sideways</b><p>The 3D twin is made for landscape view.</p><button id="rotbtn">Open full screen in landscape</button></div>
+<script>document.getElementById("rotbtn").onclick=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){}};</script>
 
 <style>
 .hero{background:var(--deep);color:#e9f4f4}
 .hero .kick{font-size:14px;color:#9fd0d3;margin:0 0 10px}
-.hero h1{font-size:clamp(30px,4.4vw,50px);max-width:20ch}
+.hero h1,.hero .big1{font-size:clamp(30px,4.4vw,50px);max-width:20ch;line-height:1.1}
 .hero .lede{color:#b9d6d8}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
 .kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px}
@@ -44,17 +46,7 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
 .kpi .d{color:#ffb38a;font-weight:600}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<header class="band hero"><div class="wrap">
-<p class="kick">Kabacan River Digital Twin · USM, Kabacan, Cotabato · samples taken 2 Dec and 10 Dec 2026</p>
-<h1>A storm on Mt. Apo's slopes turned a "Good" river "Very poor" in eight days</h1>
-<p class="lede">Week 1 was sampled on dry soils, just before the storm. On 3 Dec, 44 mm fell on the 664 km² catchment, and up to 64 mm on the upper slopes. Week 2 caught the river on its way back down, still carrying the mud.</p>
-<div class="kpis">
- <div class="kpi"><b>8.9 → 28.2</b><span>Mean turbidity, NTU <span class="d">×3.2</span></span></div>
- <div class="kpi"><b>16 → 31</b><span>River flow on sampling days, m³/s <span class="d">×1.9 (GloFAS model)</span></span></div>
- <div class="kpi"><b>139</b><span>Peak flow, m³/s, on 5 Dec, between the samples</span></div>
- <div class="kpi"><b>≈6×</b><span>Sediment load proxy (turbidity × flow), Week 2 vs Week 1</span></div>
-</div>
-</div></header>
+
 
 <style>
 .tw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:16px}
@@ -107,11 +99,9 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;padding:4px 9px;border-radius:20px;border:1px solid var(--line);background:var(--panel)}
 .vt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}.vt th,.vt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.vt th{font-weight:600;color:var(--mut)}
 
-@media(max-width:1000px){.stage{width:auto;margin-left:0;grid-template-columns:1fr;height:auto;gap:14px}.stage .fig3d{position:sticky;top:0;height:52vh;z-index:2}.side{overflow:visible;padding:0 14px}.leaders{display:none}.chap .hd{top:52vh}}
+@media(max-width:1000px) and (orientation:portrait){.first .stage,.stage{width:auto;margin-left:0;grid-template-columns:1fr;height:auto;gap:14px}.stage .fig3d{position:sticky;top:0;height:52vh;z-index:2}.side{overflow:visible;padding:0 14px}.leaders{display:none}.chap .hd{top:52vh}}
 </style>
-<section class="band" id="twin3d"><div class="wrap">
-<h2>The catchment in 3D</h2>
-<p class="lede">Scroll the panel on the right: each chapter flies the 3D map to its place, switches the layer and points an arrow at it. Click a numbered marker to jump to its chapter. Drag the map to orbit, scroll it to zoom, right-drag to pan. Every layer is a SuperMap iDesktopX output, a field reading, or an open dataset clipped to the 664 km² catchment.</p>
+<section class="first" id="twin3d"><div class="topbar"><h1>Kabacan River Digital Twin</h1><p>USM, Kabacan, Cotabato · storm of 3 Dec 2026 · SuperMap iDesktopX 2026</p><a class="down" href="#story">Scroll for the full story ↓</a></div>
 <div class="stage" id="stage">
  <svg class="leaders" id="leaders" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><path id="lead" marker-end="url(#ah)"/></svg>
  <div class="fig3d" id="fig3d"><div class="load" id="load3d">Building terrain…</div>
@@ -152,7 +142,18 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
  </div>
  <div class="side" id="side" tabindex="0" aria-label="Findings, scroll to explore"></div>
 </div>
-</div></section>
+<p class="hint">Scroll the panel to fly the map · click a number to jump · drag to orbit, wheel to zoom, right-drag to pan</p></section>
+<header class="band hero" id="story"><div class="wrap">
+<p class="kick">Kabacan River Digital Twin · USM, Kabacan, Cotabato · samples taken 2 Dec and 10 Dec 2026</p>
+<h2 class="big1">A storm on Mt. Apo's slopes turned a "Good" river "Very poor" in eight days</h2>
+<p class="lede">Week 1 was sampled on dry soils, just before the storm. On 3 Dec, 44 mm fell on the 664 km² catchment, and up to 64 mm on the upper slopes. Week 2 caught the river on its way back down, still carrying the mud.</p>
+<div class="kpis">
+ <div class="kpi"><b>8.9 → 28.2</b><span>Mean turbidity, NTU <span class="d">×3.2</span></span></div>
+ <div class="kpi"><b>16 → 31</b><span>River flow on sampling days, m³/s <span class="d">×1.9 (GloFAS model)</span></span></div>
+ <div class="kpi"><b>139</b><span>Peak flow, m³/s, on 5 Dec, between the samples</span></div>
+ <div class="kpi"><b>≈6×</b><span>Sediment load proxy (turbidity × flow), Week 2 vs Week 1</span></div>
+</div>
+</div></header>
 
 <style>
 .find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px;margin-top:14px}
@@ -166,6 +167,25 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
 .leg3d{font-size:12px;color:var(--mut);margin:6px 0 2px;line-height:1.35}.leg3d i{display:block;height:9px;border-radius:4px;margin-bottom:4px}
 .vt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}.vt th,.vt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.vt th{font-weight:600;color:var(--mut)}.vt td:last-child{white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;padding:4px 9px;border-radius:20px;border:1px solid var(--line);background:var(--panel)}
+</style>
+<style>
+.first{background:var(--deep);padding:8px 12px 6px}
+.topbar{display:flex;align-items:baseline;gap:14px;flex-wrap:nowrap;color:#e9f4f4;height:46px;overflow:hidden}
+.topbar h1{font-size:clamp(19px,2.2vw,28px);margin:0;white-space:nowrap}
+.topbar p{margin:0;font-size:13px;color:#9fd0d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+.topbar .down{margin-left:auto;font-size:13px;color:#f0b25f;white-space:nowrap;text-decoration:none;font-weight:600}
+.first .stage{width:100%;margin:0;grid-template-columns:minmax(0,1fr) clamp(280px,23vw,400px);gap:12px;height:calc(100vh - 82px);height:calc(100svh - 82px);min-height:340px}
+.first .hint{margin:4px 0 0;font-size:12px;color:#9fd0d3;text-align:center;height:18px;overflow:hidden}
+.rot{display:none}
+@media (orientation:portrait) and (max-width:900px) and (pointer:coarse){
+ .rot{display:flex;position:fixed;inset:0;z-index:9999;background:#0b2324;color:#e9f4f4;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+ .rot svg{width:84px;height:84px;animation:turn 1.8s ease-in-out infinite}
+ .rot b{font:800 22px Archivo,sans-serif}.rot p{margin:0;color:#9fd0d3;max-width:28ch}
+ .rot button{background:#c9863a;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px}
+ body{overflow:hidden}
+}
+@keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (max-height:560px){.topbar{height:30px}.topbar p,.topbar .down{display:none}.topbar h1{font-size:17px}.first{padding:4px 8px}.first .stage{height:calc(100vh - 40px);height:calc(100svh - 40px);min-height:260px;grid-template-columns:minmax(0,1fr) clamp(230px,30vw,340px)}.first .hint{display:none}.tbar button small{display:none}.tbar button{min-height:30px;font-size:12px;min-width:84px}.ctl button,.tl button{min-height:30px;font-size:12px;padding:3px 8px}.chap .big{font-size:22px}.chap h3{font-size:16px}.fig3d .hud{display:none}.ctl{flex-direction:row;gap:4px}}
 </style>
 <style>
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:16px}

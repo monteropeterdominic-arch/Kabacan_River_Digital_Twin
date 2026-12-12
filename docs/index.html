@@ -451,7 +451,7 @@ function build(){
  let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(fig);
  const v=new THREE.Vector3();
  function loop(){requestAnimationFrame(loop);if(!vis)return;if(anim)anim();ctl.update();R.render(S,cam);
-  const w=fig.clientWidth,h=fig.clientHeight;pins.forEach(p=>{if(!p.top)return;v.copy(p.top).project(cam);const on=v.z<1;p.el.style.display=on?"":"none";p.el.style.left=((v.x+1)/2*w)+"px";p.el.style.top=((1-v.y)/2*h-8)+"px"});leaders()}
+  const w=fig.clientWidth,h=fig.clientHeight;const pl=[];pins.forEach(p=>{if(!p.top)return;v.copy(p.top).project(cam);const on=v.z<1;p.el.style.display=on?"":"none";let x=(v.x+1)/2*w,y=(1-v.y)/2*h-8;pl.forEach(q=>{if(Math.abs(q[0]-x)<46&&Math.abs(q[1]-y)<20)y=q[1]-22});pl.push([x,y]);p.el.style.left=x+"px";p.el.style.top=y+"px"});leaders()}
  // ---- chapters drive the map: scroll the side panel ----
  const lead=document.getElementById("lead"),stage=document.getElementById("stage");
  const setRadio=(name,val)=>{const r=lp.querySelector(`input[name=${name}][value=${val}]`);if(r)r.checked=true};

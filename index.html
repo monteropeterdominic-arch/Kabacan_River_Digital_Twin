@@ -28,6 +28,13 @@ button{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
 :focus-visible{outline:3px solid var(--silt);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rplay{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(6,20,22,.72);border:1px solid rgba(240,178,95,.35);border-radius:10px;padding:6px 10px;color:#e9f4f4;max-width:min(680px,64%);backdrop-filter:blur(3px)}
+.rplay button{flex:0 0 auto}.rday{flex:1 1 auto;min-width:0}
+.rplay button{background:#f0b25f;color:#1d1206;border:0;border-radius:6px;font-weight:700;padding:5px 10px;cursor:pointer;min-height:32px}
+.rday{display:flex;gap:10px;align-items:baseline;font-size:12.5px;flex-wrap:wrap}.rday b{font-size:15px}.rday span{color:#bfe0e2}.rday .sl{color:#f0c58f}.rday em{font-style:normal;background:#d7301f;color:#fff;border-radius:4px;padding:0 5px;font-size:11px}
+.rleg{flex:1 0 100%;font-size:11px;color:#a9cfd2;display:flex;align-items:center;gap:6px}.rleg i{width:46px;height:7px;border-radius:4px;background:linear-gradient(90deg,#1c6fb5,#3fb5e8,#a8733c,#5c3416)}
+.rtrk{flex:1 0 100%;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}.rtrk i{display:block;height:100%;width:0;background:#f0b25f;transition:width .4s}
+@media (max-height:560px){.rleg,.rday em,.rday span:first-of-type{display:none}.rplay{flex-wrap:nowrap;justify-content:flex-start}.rtrk{display:none}.rday{flex-wrap:nowrap;gap:6px;white-space:nowrap;overflow:hidden}.rplay{top:auto;bottom:48px;left:10px;transform:none;max-width:58%;padding:3px 8px;gap:6px}.rplay button{min-height:26px;padding:2px 8px;font-size:12px}.rday{font-size:11px}.rday b{font-size:12px}}
 </style>
 </head>
 <body>
@@ -128,7 +135,8 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
   <div class="leg3d" id="leg3d"></div>
   <h3>Features</h3>
   <label><input type="checkbox" data-f="catch" checked>Catchment</label>
-  <label><input type="checkbox" data-f="streams" checked>Streams by Strahler order</label>
+  <label><input type="checkbox" data-r checked>Moving river &amp; sediment<small>flux</small></label>
+  <label><input type="checkbox" data-f="streams">Streams by Strahler order (flat)</label>
   <label><input type="checkbox" data-f="roads">Roads (OSM)</label>
   <label><input type="checkbox" data-f="bld">Buildings (57,096, OSM)</label>
   <label><input type="checkbox" data-f="near" checked>Buildings ≤200 m of river</label>
@@ -137,6 +145,7 @@ button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--t
   <h3>View</h3>
   <div class="rng"><span>Relief ×</span><input type="range" id="exag" min="1" max="6" step="0.5" value="3"><b id="exv">3</b></div>
  </aside>
+  <div class="rplay" id="rplay"><button id="rpbtn" aria-pressed="false">▶ Play the storm</button><div class="rday" id="rday"></div><div class="rtrk"><i id="rbar"></i></div><div class="rleg"><i></i>clear → muddy water · moving grains = soil carried downstream (SuperMap sediment flux, relative)</div></div>
   <div class="hud" id="hud">Hover the terrain</div>
   <div class="tbar" id="tbar" role="group" aria-label="Timeframe"></div>
  </div>
@@ -303,6 +312,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Consolas,monospa
 <p><b>Sediment connectivity.</b> In SuperMap: C resampled to 30 m (W), S = tan(slope) + 0.005, weighted Flow Accumulation of W and S, downslope Flow Length weighted by 1/(W·S) to streams (≥1,000 cells), IC = log10(D<sub>up</sub>/D<sub>dn</sub>) (Borselli et al. 2008); SDR = 0.8 / (1 + e<sup>(0.5−IC)/2</sup>) (Vigiak et al. 2012, InVEST defaults, not calibrated).</p>
 <p><b>Robustness.</b> 500-run Monte Carlo on a 90 m grid aggregated to 1 km; Gi* with a 3×3 neighbourhood at 0.5, 1 and 2 km cells. Scripts in the GitHub repo.</p>
 <p><b>Coordinates.</b> All layers in WGS 84 (EPSG:4326); distances and areas were computed in metres (1° ≈ 111 km at 7°N for cell lengths, geodesic for areas).</p>
+<p><b>Moving river and sediment (3D).</b> Strahler streams from SuperMap Stream to Line, oriented downstream by Flow Accumulation. Sediment flux = SuperMap weighted Flow Accumulation of the delivered-sediment grid (R11, resampled to 30 m) on the D8 flow directions (R12_SedFlux), log-scaled 0–1. Water colour and grain count follow GloFAS flow and an illustrative turbidity rating curve fitted through the two field samples (T ≈ 0.058·Q<sup>1.8</sup> NTU); between samples it is a sketch, not a measurement.</p>
 <p><b>Satellite turbidity.</b> Sentinel-2 L2A (1, 8, 11 Dec) and Landsat 9 C2 L2 (5 Dec, only 7 clean river pixels), Nechad (2016) red-band algorithm on water pixels in a 20–30 m river buffer. Uncalibrated: adjacency and mixed pixels inflate the values.</p>
 <p><b>Radar.</b> Sentinel-1 RTC (26 Nov, 2 Dec, 8 Dec, same orbit 163) showed no clear wetting signal (≈0.1 dB) under 90% tree cover; NISAR L-band soil moisture would suit this canopy better.</p>
 <p><b>SuperMap iDesktopX 2026 workflow.</b> Fill Sink → Flow Direction → Flow Accumulation → Stream Grid (3,000 cells) → Stream Order (Strahler) / Stream to Line → Snap Pour Point (S1–S3) → Watershed; Flow Length; Slope. RUSLE-style storm index by Raster Algebra: C from WorldCover (tree 0.01, cropland 0.25, grass/shrub 0.05, bare 0.5, built 0.02), K from SoilGrids 0–5 cm sand/silt/clay (EPIC form, organic matter assumed), LS from slope and capped flow accumulation, R from CHIRPS 2–5 Dec rain. 1 km grid (682 cells) → Geographical Detector, Hot Spot Analysis (Gi*), GWR (adaptive Gaussian kernel, AICc). Kernel Density and K-Means on OSM buildings; Buffer (200 m) and Intersect for riverside buildings.</p>
@@ -367,7 +377,7 @@ const CHAP=[
   <p class="src">Slope and rain also go into the index, so read q as a ranking of drivers, not independent proof.</p>`},
  {k:"sed",kick:"SuperMap · weighted Flow Accumulation, Flow Length, Raster Algebra",t:"The soil that reaches the streams",lon:125.22,lat:7.035,an:"sedyield",f:{},view:null,
   b:`<div class="big">10% of land → 58% of sediment</div><div class="bigs">the most eroding tenth delivers more than half</div><div class="chart">${hbars([["Most-eroding 10%",[10,49,58]],["East of 125.18°E",[35,74,77]]],100,"%",["#9aa7a8","#d9a35f","#7a1e04"])}</div><div class="leg"><span><i style="background:#9aa7a8"></i>share of area</span><span><i style="background:#d9a35f"></i>of storm erosion</span><span><i style="background:#7a1e04"></i>of soil reaching streams</span></div>
-  <p>Eroded soil only reaches the river if a path connects it to a channel. The connectivity index (Borselli 2008) and delivery ratio (Vigiak 2012) show that the steep, bare eastern slopes are also the best connected, so delivery is even more concentrated than erosion.</p><p class="src">Uncalibrated: a ranking, not tonnes. Try "Sediment delivery ratio" under Layers.</p>`},
+  <p>Eroded soil only reaches the river if a path connects it to a channel. The connectivity index (Borselli 2008) and delivery ratio (Vigiak 2012) show that the steep, bare eastern slopes are also the best connected, so delivery is even more concentrated than erosion.</p><p>On the map, the moving grains follow this soil downstream: SuperMap adds up the delivered soil along every flow path (weighted Flow Accumulation), so the brown load grows wherever an eroding slope feeds a stream.</p><p class="src">Uncalibrated: a ranking, not tonnes. Try "Sediment delivery ratio" under Layers, or ▶ Play the storm.</p>`},
  {k:"crop",kick:"SuperMap · GWR",t:"Farms in the middle catchment",lon:125.11,lat:7.10,an:"gwr",f:{},view:null,
   b:`<div class="big">9% of land, 24% of erosion</div><div class="bigs">open and crop land on the storm erosion index</div><div class="chart">${hbars([["Open land",[9.4,24.4]]],30,"%",["#9aa7a8","#238443"])}</div><div class="leg"><span><i style="background:#9aa7a8"></i>share of area</span><span><i style="background:#238443"></i>share of erosion</span></div>
   <p>A geographically weighted regression (R² 0.94) finds cropland raising erosion significantly in <b>330 cells between 125.02°E and 125.22°E</b>, and barely mattering elsewhere: the place for contour farming, cover crops and grass strips.</p><p class="src">ESA WorldCover 2021 · SuperMap GWR, adaptive Gaussian kernel, AICc</p>`},
@@ -393,12 +403,12 @@ if(!window.THREE||!THREE.OrbitControls){load.textContent="3D needs WebGL and cou
 else{
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 const js=src=>fetch(src).then(r=>r.json()).catch(()=>null);
-let done=0;const tick=p=>{done++;load.textContent=`Loading layers ${done}/23…`;return p};
+let done=0;const tick=p=>{done++;load.textContent=`Loading layers ${done}/24…`;return p};
 const A={};
 Promise.all([
  ["dem","dem_rg.png"],["sat","base_s2_2023.jpg"],["hill","hillshade.png"],["rusle","rusle.png"],["hot","hotspots.png"],["gwr","gwr_crop.png"],["house","house_density.png"],["pop","population.png"],["rain","rain_wk2.png"],["rain1","rain_wk1.png"],["sdr","sdr.webp"],["sedyield","sedyield.webp"],["mc_hot","mc_hot.png"],["gi_05km","gi_05km.png"],["gi_2km","gi_2km.png"]
 ].map(([k,s])=>img(s).then(v=>tick(A[k]=v))).concat(
- [["catch","catchment.geojson"],["streams","streams_strahler.json"],["roads","roads.json"],["bld","buildings.json"],["near","houses_near_river.json"],["poi","poi.json"],["km","kmeans.json"],["river","river.geojson"]].map(([k,s])=>js(s).then(v=>tick(A[k]=v)))
+ [["catch","catchment.geojson"],["streams","streams_strahler.json"],["roads","roads.json"],["bld","buildings.json"],["near","houses_near_river.json"],["poi","poi.json"],["km","kmeans.json"],["river","river.geojson"],["rflow","rivers_flow.json"]].map(([k,s])=>js(s).then(v=>tick(A[k]=v)))
 )).then(build).catch(()=>{load.textContent="Could not load the 3D layers."});
 
 function build(){
@@ -410,8 +420,8 @@ function build(){
  const NX=360,NY=180;
  const geo=new THREE.PlaneGeometry(WK,HK,NX-1,NY-1);geo.rotateX(-Math.PI/2);
  const H=new Float32Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)H[j*NX+i]=elev(Math.round(i*(DW-1)/(NX-1)),Math.round(j*(DH-1)/(NY-1)));
- const pos=geo.attributes.position;let ex=3;
- const setEx=e=>{ex=e;for(let k=0;k<pos.count;k++)pos.setY(k,H[k]/1000*ex);pos.needsUpdate=true;geo.computeVertexNormals();placePins()};
+ const pos=geo.attributes.position;let ex=3;let rvSetEx=null,rvTick=null,rvDay=null,rvPlay=null;
+ const setEx=e=>{ex=e;for(let k=0;k<pos.count;k++)pos.setY(k,H[k]/1000*ex);pos.needsUpdate=true;geo.computeVertexNormals();placePins();if(rvSetEx)rvSetEx()};
  const tc=document.createElement("canvas");tc.width=CW;tc.height=CH;const t=tc.getContext("2d");
  const tex=new THREE.CanvasTexture(tc);tex.anisotropy=4;
  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -430,7 +440,7 @@ function build(){
  function placePins(){pins.forEach((p,i)=>{const y=elevAt(p.s.lon,p.s.lat)/1000*ex;const x=wx(p.s.lon)+(i-1)*0.12,z=wz(p.s.lat);p.base=new THREE.Vector3(x,y,z);p.top=new THREE.Vector3(x,y+0.55+i*0.2,z);p.m.position.copy(p.top);p.ln.geometry.setFromPoints([p.base,p.top])})}
  function card(s){document.getElementById("card3d").innerHTML=`<b>${s.id}</b>: WQI ${s.w[0]} → <b style="color:#d7301f">${s.w[1]}</b><br>Turbidity ${s.t[0]} → <b>${s.t[1]}</b> NTU<br>Week 1 "Good" (2 Dec) → Week 2 "Very poor" (10 Dec)`}
  // texture composition
- const st={base:"sat",an:"rusle",f:{catch:1,streams:1,roads:0,bld:0,near:1,poi:0,km:1}};
+ const st={base:"sat",an:"rusle",f:{catch:1,streams:0,roads:0,bld:0,near:1,poi:0,km:1}};
  const line=(cs,w,col)=>{if(!cs||cs.length<2)return;t.strokeStyle=col;t.lineWidth=w;t.beginPath();cs.forEach((p,i)=>i?t.lineTo(cx(p[0]),cy(p[1])):t.moveTo(cx(p[0]),cy(p[1])));t.stroke()};
  function paint(){
   t.globalAlpha=1;t.fillStyle="#1b2b2c";t.fillRect(0,0,CW,CH);
@@ -442,7 +452,7 @@ function build(){
   t.lineJoin="round";t.lineCap="round";
   if(st.f.roads&&A.roads)A.roads.forEach(r=>line(r.c,r.t==="tru"||r.t==="pri"||r.t==="sec"?2.4:1.1,"rgba(255,236,200,.85)"));
   if(st.f.streams&&A.streams)A.streams.forEach(s=>line(s.c,[0,0.9,1.5,2.4,3.6][s.o]||1,"rgba(120,200,255,.95)"));
-  if(A.river)A.river.features.forEach(f=>{const g=f.geometry;(g.type==="LineString"?[g.coordinates]:g.coordinates).forEach(c=>line(c,4,"#2f8cff"))});
+  if(A.river&&!(rvDay&&document.querySelector("input[data-r]")&&document.querySelector("input[data-r]").checked))A.river.features.forEach(f=>{const g=f.geometry;(g.type==="LineString"?[g.coordinates]:g.coordinates).forEach(c=>line(c,4,"#2f8cff"))});
   if(st.f.catch&&A.catch)A.catch.features.forEach(f=>{const g=f.geometry;(g.type==="Polygon"?[g.coordinates]:g.coordinates).forEach(p=>line(p[0],3.2,"#ffd400"))});
   if(st.f.bld&&A.bld){t.fillStyle="rgba(255,120,230,.85)";A.bld.forEach(p=>t.fillRect(cx(p[0])-0.8,cy(p[1])-0.8,1.6,1.6))}
   if(st.f.near&&A.near){t.fillStyle="#ff3b2f";A.near.forEach(p=>{t.beginPath();t.arc(cx(p[0]),cy(p[1]),3,0,7);t.fill()})}
@@ -453,6 +463,90 @@ function build(){
  const L3={rusle:["#ffffd4","#cc4c02","Storm erosion index, low → high (relative)"],sdr:["#0d0887","#f0f921","Share of eroded soil that reaches a stream: 1% → 8% (uncalibrated, relative)"],sedyield:["#fee391","#7a1e04","Soil reaching streams, low → high (log scale, relative)"],hot:["#fdae61","#a50026","Gi* hotspot, 90% → 99% confidence (SuperMap)"],mc_hot:["#d4cbe8","#49006a","Chance a 1 km cell stays in the top 10%: 5% → 100%"],gi_05km:["#d73027","#a50026","Gi* hotspot at 0.5 km cells, 90% / 99%"],gi_2km:["#d73027","#a50026","Gi* hotspot at 2 km cells, 90% / 99%"],gwr:["#f7fcb9","#238443","Local cropland effect on erosion (GWR, significant cells)"],house:["#f2f0f7","#54278f","Building density (kernel)"],pop:["#fff7ec","#7f0000","People per 100 m cell (WorldPop 2020)"],rain:["#eff3ff","#08519c","Rain 2–5 Dec (CHIRPS)"],rain1:["#eff3ff","#08519c","Rain 25 Nov–1 Dec (CHIRPS)"]};
  const leg3=()=>{const l=L3[st.an];document.getElementById("leg3d").innerHTML=l?`<i style="background:linear-gradient(90deg,${l[0]},${l[1]})"></i>${l[2]}`:""};leg3();
  lp.addEventListener("change",e=>{const x=e.target;if(x.name==="b3")st.base=x.value;else if(x.name==="a3"){st.an=x.value;leg3()}else if(x.dataset.f)st.f[x.dataset.f]=x.checked?1:0;else return;paint()});
+ // ---- animated river: water ribbons + sediment grains (SuperMap R12_SedFlux) ----
+ const QD=[70.94,49.82,58.57,58.16,51.0,46.21,65.07,48.55,35.9,18.63,15.9,14.49,16.3,26.16,73.99,138.96,70.45,62.24,43.98,39.93,30.92,23.83];
+ const PD=[14.5,14.3,10.2,12.8,3.9,5.2,2.7,2.3,3.5,6.5,7.4,23.6,7.1,44.1,8.4,3.1,9.8,2.8,2.9,2.8,2.5,null];
+ // illustrative turbidity: rating curve through the two field samples (8.9 NTU at 16.3 m3/s, 28.2 NTU at 30.9 m3/s)
+ const RB=Math.log(28.2/8.9)/Math.log(30.92/16.3), RA=8.9/Math.pow(16.3,RB);
+ const mudOf=q=>Math.max(0.08,Math.min(1,(Math.log10(RA*Math.pow(q,RB))-0.5)/2.1));
+ const dayName=i=>new Date(2026,10,20+i).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+ const RV={on:true,day:20,load:mudOf(QD[20]),flow:QD[20]/139,tl:mudOf(QD[20]),tf:QD[20]/139,play:null};
+ const reduceM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const rseg=(A.rflow&&A.rflow.s)||[];
+ const meshH=(lon,lat)=>{const fx=Math.max(0,Math.min(NX-1.001,(lon-X0)/(X1-X0)*(NX-1))),fy=Math.max(0,Math.min(NY-1.001,(Y1-lat)/(Y1-Y0)*(NY-1)));const i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j;
+  const a=H[j*NX+i],b=H[(j+1)*NX+i],c=H[(j+1)*NX+i+1],d=H[j*NX+i+1];return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v)};
+ // per-segment geometry in km
+ const SG=rseg.map(s=>{const n=s.c.length,x=new Float32Array(n),z=new Float32Array(n),h=new Float32Array(n),nx=new Float32Array(n),nz=new Float32Array(n),w=new Float32Array(n),d=new Float32Array(n);
+  for(let k=0;k<n;k++){x[k]=wx(s.c[k][0]);z[k]=wz(s.c[k][1]);h[k]=meshH(s.c[k][0],s.c[k][1])/1000;w[k]=0.022+0.13*Math.pow(s.a[k],0.85)+0.012*s.o}
+  for(let k=n-1;k>0;k--)h[k-1]=Math.max(h[k-1],h[k]);// never climbs downstream
+  for(let k=0;k<n;k++){const a=Math.max(0,k-1),b=Math.min(n-1,k+1);let tx=x[b]-x[a],tz=z[b]-z[a];const L=Math.hypot(tx,tz)||1;nx[k]=-tz/L;nz[k]=tx/L;if(k)d[k]=d[k-1]+Math.hypot(x[k]-x[k-1],z[k]-z[k-1])}
+  return{s,n,x,z,h,nx,nz,w,d}});
+ const mkRibbon=(scale)=>{let nv=0;SG.forEach(g=>nv+=g.n*2);const P=new Float32Array(nv*3),N2=new Float32Array(nv*2),D=new Float32Array(nv),X=new Float32Array(nv),F=new Float32Array(nv),Ar=new Float32Array(nv),I=[];let o=0;
+  SG.forEach(g=>{for(let k=0;k<g.n;k++){for(let sd=-1;sd<=1;sd+=2){const v=o+k*2+(sd>0?1:0);D[v]=g.d[k];X[v]=sd;F[v]=g.s.f[k];Ar[v]=g.s.a[k]}if(k<g.n-1){const a=o+k*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}}o+=g.n*2});
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(P,3));geo.setAttribute("aN",new THREE.BufferAttribute(N2,2));geo.setAttribute("aD",new THREE.BufferAttribute(D,1));geo.setAttribute("aX",new THREE.BufferAttribute(X,1));geo.setAttribute("aF",new THREE.BufferAttribute(F,1));geo.setAttribute("aA",new THREE.BufferAttribute(Ar,1));geo.setIndex(I);geo.userData.scale=scale;return geo};
+ const LIFT=()=>0.006*ex+0.008;const placeRibbon=geo=>{const P=geo.attributes.position.array,N2=geo.attributes.aN.array,sc=geo.userData.scale;let o=0;SG.forEach(g=>{for(let k=0;k<g.n;k++){const y=g.h[k]*ex+LIFT();for(let sd=-1;sd<=1;sd+=2){const vi=o+k*2+(sd>0?1:0),v=vi*3,hw=g.w[k]*sc;P[v]=g.x[k];P[v+1]=y;P[v+2]=g.z[k];N2[vi*2]=g.nx[k]*hw*sd;N2[vi*2+1]=g.nz[k]*hw*sd}}o+=g.n*2});geo.attributes.position.needsUpdate=true;geo.attributes.aN.needsUpdate=true;geo.computeBoundingSphere();geo.boundingSphere.radius+=3};
+ const U={uT:{value:0},uLoad:{value:RV.load},uFlow:{value:RV.flow},uW:{value:1}};
+ const VS=`attribute float aD,aX,aF,aA;attribute vec2 aN;uniform float uW;varying float vD,vX,vF,vA;void main(){vD=aD;vX=aX;vF=aF;vA=aA;vec3 p=position;p.xz+=aN*uW;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}`;
+ const NOISE=`float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}`;
+ const waterMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+  fragmentShader:`uniform float uT,uLoad,uFlow;varying float vD,vX,vF,vA;${NOISE}
+  void main(){float sp=uT*(0.35+2.6*uFlow)*(0.55+0.9*vA);float s=vD*9.0-sp;
+   float w=nz(vec2(s,vX*1.5+3.1))*0.62+nz(vec2(s*2.7+1.7,vX*3.2))*0.38;
+   float streak=smoothstep(0.62,0.97,nz(vec2(vD*4.0-sp*0.8,vX*5.0+7.0)));
+   float turb=clamp(uLoad*(0.35+0.85*vF),0.0,1.0);
+   vec3 clear=mix(vec3(0.05,0.33,0.62),vec3(0.22,0.70,0.92),w);
+   vec3 mud=mix(vec3(0.36,0.21,0.09),vec3(0.80,0.56,0.30),w);
+   vec3 c=mix(clear,mud,turb);
+   c+=vec3(streak)*mix(0.35,0.18,turb);
+   float ax=abs(vX);c*=mix(0.7,1.0,1.0-smoothstep(0.55,1.0,ax));
+   float a=(0.78+0.2*vA)*(1.0-smoothstep(0.82,1.0,ax));
+   gl_FragColor=vec4(c,a);}`});
+ const haloMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+  fragmentShader:`uniform float uT,uLoad,uFlow;varying float vD,vX,vF,vA;${NOISE}
+  void main(){float g=pow(1.0-abs(vX),2.2);float p=0.6+0.4*nz(vec2(vD*3.0-uT*(0.3+1.8*uFlow),vX*2.0));
+   vec3 c=mix(vec3(0.10,0.45,0.85),vec3(0.75,0.45,0.18),clamp(uLoad*(0.3+vF),0.0,1.0));
+   gl_FragColor=vec4(c*g*p*(0.10+0.32*uLoad*(0.4+vA)),1.0);}`});
+ const rGeo=mkRibbon(1),hGeo=mkRibbon(2.6);placeRibbon(rGeo);placeRibbon(hGeo);
+ const halo=new THREE.Mesh(hGeo,haloMat),water=new THREE.Mesh(rGeo,waterMat);halo.renderOrder=2;water.renderOrder=3;S.add(halo);S.add(water);
+ // sediment grains
+ const NG=Math.min(7000,Math.max(1500,Math.round(SG.reduce((a,g)=>a+g.n,0)*0.6)));
+ const cdf=[];let tot=0;SG.forEach((g,gi)=>{for(let k=1;k<g.n;k++){const inc=Math.max(0,g.s.f[k]-g.s.f[k-1])*40+0.004+0.02*g.s.f[k];tot+=inc;cdf.push([tot,gi,k])}});
+ const spawn=(p)=>{const r=Math.random()*tot;let lo=0,hi=cdf.length-1;while(lo<hi){const m=(lo+hi)>>1;cdf[m][0]<r?lo=m+1:hi=m}p.g=cdf[lo][1];p.u=cdf[lo][2]-Math.random();p.l=(Math.random()*2-1)*0.75;p.v=0.6+Math.random()*0.8;p.age=0};
+ const GR=[];for(let i=0;i<NG;i++){const p={};spawn(p);GR.push(p)}
+ for(let it=0;it<400;it++)GR.forEach(p=>step(p,0.15));
+ const gPos=new Float32Array(NG*3),gSz=new Float32Array(NG),gFl=new Float32Array(NG);
+ const gGeo=new THREE.BufferGeometry();gGeo.setAttribute("position",new THREE.BufferAttribute(gPos,3));gGeo.setAttribute("aS",new THREE.BufferAttribute(gSz,1));gGeo.setAttribute("aF",new THREE.BufferAttribute(gFl,1));
+ const gMat=new THREE.ShaderMaterial({uniforms:{uLoad:U.uLoad,uPR:{value:Math.min(2,devicePixelRatio)}},transparent:true,depthWrite:false,
+  vertexShader:`attribute float aS,aF;uniform float uLoad,uPR;varying float vF;void main(){vF=aF;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=min(uPR*7.0,uPR*aS*(0.6+0.8*uLoad)*(60.0/max(4.0,-mv.z)));}`,
+  fragmentShader:`uniform float uLoad;varying float vF;void main(){vec2 q=gl_PointCoord-0.5;float r=dot(q,q);if(r>0.25)discard;float a=smoothstep(0.25,0.02,r);vec3 c=mix(vec3(0.95,0.78,0.52),vec3(0.62,0.36,0.14),vF);gl_FragColor=vec4(c,a*(0.25+0.75*uLoad));}`});
+ const grains=new THREE.Points(gGeo,gMat);grains.renderOrder=4;grains.frustumCulled=false;S.add(grains);
+ function step(p,dt){let g=SG[p.g];const sp=(0.25+2.2*RV.flow)*(0.5+g.s.a[Math.min(g.n-1,Math.max(0,Math.floor(p.u)))])*p.v;p.u+=dt*sp/0.055;p.age+=dt;let gd=0;
+  while(p.u>=g.n-1){const nx=g.s.n;if(!nx||p.age>90||gd++>8){spawn(p);return}const ov=p.u-(g.n-1);p.g=nx[0];p.u=Math.min(nx[1],SG[nx[0]].n-1.01)+ov;g=SG[p.g]}}
+ function placeGrains(){const act=Math.round(NG*(0.18+0.82*RV.load));gGeo.setDrawRange(0,act);
+  for(let i=0;i<act;i++){const p=GR[i],g=SG[p.g],k=Math.max(0,Math.min(g.n-2,Math.floor(p.u))),t=Math.max(0,Math.min(1,p.u-k)),hw=(g.w[k]*(1-t)+g.w[k+1]*t)*p.l*U.uW.value;
+   gPos[i*3]=g.x[k]+(g.x[k+1]-g.x[k])*t+g.nx[k]*hw;gPos[i*3+1]=(g.h[k]+(g.h[k+1]-g.h[k])*t)*ex+LIFT()+0.008;gPos[i*3+2]=g.z[k]+(g.z[k+1]-g.z[k])*t+g.nz[k]*hw;
+   const f=g.s.f[k];gSz[i]=1.1+2.6*f*f+1.2*g.s.a[k];gFl[i]=f}
+  gGeo.attributes.position.needsUpdate=true;gGeo.attributes.aS.needsUpdate=true;gGeo.attributes.aF.needsUpdate=true}
+ rvSetEx=()=>{placeRibbon(rGeo);placeRibbon(hGeo)};
+ let rvT0=performance.now();
+ rvTick=()=>{const n=performance.now(),dt=Math.min(0.05,(n-rvT0)/1000);rvT0=n;
+  RV.load+=(RV.tl-RV.load)*Math.min(1,dt*2.5);RV.flow+=(RV.tf-RV.flow)*Math.min(1,dt*2.5);
+  if(RV.play)RV.play(dt);
+  const vis3=RV.on;water.visible=halo.visible=grains.visible=vis3;if(!vis3)return;
+  U.uW.value=Math.max(0.22,Math.min(2.6,cam.position.distanceTo(ctl.target)/17));U.uT.value+=dt*(reduceM?0.15:1);U.uLoad.value=RV.load;U.uFlow.value=RV.flow;
+  const sdt=dt*(reduceM?0.15:1);for(let i=0;i<NG;i++)step(GR[i],sdt);placeGrains()};
+ const rpb=document.getElementById("rpbtn"),rday=document.getElementById("rday"),rbar=document.getElementById("rbar");
+ const lvl=m=>m<0.28?"low":m<0.5?"moderate":m<0.75?"high":"very high";
+ function setDay(i,instant){RV.day=i;RV.tl=mudOf(QD[i]);RV.tf=QD[i]/139;if(instant){RV.load=RV.tl;RV.flow=RV.tf}
+  rday.innerHTML=`<b>${dayName(i)}</b><span>rain ${PD[i]==null?"–":PD[i].toFixed(0)+" mm"}</span><span>flow ${Math.round(QD[i])} m³/s</span><span class="sl">sediment ${lvl(RV.tl)}</span>${i===12?'<em>Week 1 sample</em>':i===20?'<em>Week 2 sample</em>':i===15?'<em>peak flow</em>':i===13?'<em>storm day</em>':""}`;
+  rbar.style.width=(100*(i-9)/(21-9))+"%"}
+ function play(){if(RV.play){stop();return}let i=9,acc=0;setDay(i);rpb.textContent="❚❚ Pause";rpb.setAttribute("aria-pressed","true");
+  RV.play=dt=>{acc+=dt;if(acc>1.15){acc=0;i++;if(i>21){stop();return}setDay(i)}}}
+ function stop(){RV.play=null;rpb.textContent="▶ Play the storm";rpb.setAttribute("aria-pressed","false")}
+ rpb.onclick=play;
+ rvDay=(i)=>{stop();setDay(i)};rvPlay=()=>{if(!RV.play&&!reduceM)play()};
+ const rck=lp.querySelector("input[data-r]");if(rck)rck.onchange=()=>{RV.on=rck.checked;document.getElementById("rplay").style.display=RV.on?"":"none";paint()};
+ setDay(20,true);
  const exr=document.getElementById("exag");exr.oninput=()=>{document.getElementById("exv").textContent=exr.value;setEx(+exr.value)};
  // views
  const V={over:[[0,34,30],[0,0,0]],apo:[[wx(125.05),12,wz(6.93)],[wx(125.26),1.5,wz(7.06)]],stn:[[wx(124.86),3.2,wz(7.075)],[wx(124.842),0.2,wz(7.116)]]};
@@ -470,7 +564,7 @@ function build(){
  const ro3=new ResizeObserver(size);ro3.observe(fig);
  let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(fig);
  const v=new THREE.Vector3();
- function loop(){requestAnimationFrame(loop);if(!vis)return;if(anim)anim();ctl.update();R.render(S,cam);
+ function loop(){requestAnimationFrame(loop);if(!vis)return;if(anim)anim();ctl.update();if(rvTick)rvTick();R.render(S,cam);
   const w=fig.clientWidth,h=fig.clientHeight;const pl=[];pins.forEach(p=>{if(!p.top)return;v.copy(p.top).project(cam);const on=v.z<1;p.el.style.display=on?"":"none";let x=(v.x+1)/2*w,y=(1-v.y)/2*h-8;pl.forEach(q=>{if(Math.abs(q[0]-x)<46&&Math.abs(q[1]-y)<20)y=q[1]-22});pl.push([x,y]);p.el.style.left=x+"px";p.el.style.top=y+"px"});leaders()}
  // ---- chapters drive the map: scroll the side panel ----
  const lead=document.getElementById("lead"),stage=document.getElementById("stage");
@@ -483,6 +577,7 @@ function build(){
   st.an=c.an;setRadio("a3",c.an);for(const k in c.f)setF(k,c.f[k]);paint();leg3();
   [...tbar.children].forEach(x=>x.setAttribute("aria-pressed","false"));
   if(c.k==="stn"){setWeek(2)}
+  if(rvDay){if(c.k==="storm")rvPlay();else if(c.k==="sed"||c.k==="apo")rvDay(15);else if(c.k==="stn")rvDay(20)}
   if(c.view){go(c.view)}else{const y=elevAt(c.lon,c.lat)/1000*ex,t=[wx(c.lon),y,wz(c.lat)];goTo([t[0]-5,t[1]+10,t[2]+13],t)}}
  const pick=()=>{const r=side.getBoundingClientRect(),y0=Math.max(r.top,0)+Math.min(r.height,innerHeight)*0.3;let best=CHAP[0];CHAP.forEach(c=>{if(c.el.getBoundingClientRect().top<=y0)best=c});activate(best)};
  side.addEventListener("scroll",()=>requestAnimationFrame(pick),{passive:true});addEventListener("scroll",()=>requestAnimationFrame(pick),{passive:true});
@@ -492,7 +587,7 @@ function build(){
  // timeframe bar
  const TF=[["25 Nov–1 Dec","dry week before Week 1","rain1",0],["2 Dec","Week 1 sample · 16 m³/s, 8.9 NTU",null,1],["3 Dec","storm · 44 mm on the catchment","rain",0],["5 Dec","peak flow 139 m³/s","sedyield",0],["10 Dec","Week 2 sample · 31 m³/s, 28.2 NTU",null,2]];
  const tbar=document.getElementById("tbar");
- TF.forEach((f,i)=>{const b=document.createElement("button");b.setAttribute("aria-pressed","false");b.innerHTML=`${f[0]}<small>${f[1]}</small>`;b.onclick=()=>{[...tbar.children].forEach(x=>x.setAttribute("aria-pressed",x===b));
+ TF.forEach((f,i)=>{const b=document.createElement("button");b.setAttribute("aria-pressed","false");b.innerHTML=`${f[0]}<small>${f[1]}</small>`;b.onclick=()=>{[...tbar.children].forEach(x=>x.setAttribute("aria-pressed",x===b));if(rvDay)rvDay([11,12,13,15,20][i]);
   if(f[2]){st.an=f[2];setRadio("a3",f[2])}
   if(f[3]){setWeek(f[3]);st.an=f[3]===1?"none":"sedyield";setRadio("a3",st.an);go("stn")}else go("over");
   paint();leg3();hud.textContent=`${f[0]}: ${f[1]}`};tbar.appendChild(b)});
@@ -510,7 +605,7 @@ function build(){
   lead.setAttribute("d",d)}
  size();cam.position.set(...V.over[0]);ctl.target.set(...V.over[1]);
 
- setEx(3);paint();load.remove();loop();pick();
+ setEx(3);paint();load.remove();loop();pick();setTimeout(()=>{if(rvPlay)rvPlay()},1200);
 }
 }
 }
